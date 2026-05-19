@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>SensiPro V2 - Gerador de Sensibilidade PRO</title>
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Rajdhani:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+:root{--neon-red:#ef4444;--neon-orange:#f97316;--dark-bg:#0a0505;--card-bg:rgba(35,15,15,0.85);--glow-red:0 0 20px rgba(239,68,68,0.5),0 0 40px rgba(239,68,68,0.3)}
+body{font-family:'Rajdhani',sans-serif;background:var(--dark-bg);color:#fff;min-height:100vh;overflow-x:hidden;position:relative}
+#particles-canvas{position:fixed;top:0;left:0;width:100%;height:100%;z-index:0;pointer-events:none}
+.app-container{position:relative;z-index:1;min-height:100vh;display:flex;flex-direction:column}
+.screen{display:none;flex-direction:column;align-items:center;justify-content:center;min-height:100vh;padding:20px;animation:fadeIn .5s ease}
+.screen.active{display:flex}
+@keyframes fadeIn{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:translateY(0)}}
+.logo-container{position:relative;width:120px;height:120px;margin-bottom:30px}
+.logo-ring{position:absolute;width:100%;height:100%;border:2px solid rgba(239,68,68,0.3);border-radius:50%;animation:pulse-ring 2s ease-in-out infinite}
+.logo-ring:nth-child(2){width:80%;height:80%;top:10%;left:10%;animation-delay:.5s;border-color:rgba(239,68,68,0.2)}
+@keyframes pulse-ring{0%,100%{transform:scale(1);opacity:.5}50%{transform:scale(1.1);opacity:1}}
+.logo-inner{position:absolute;width:60%;height:60%;top:20%;left:20%;background:radial-gradient(circle,rgba(239,68,68,0.3) 0%,transparent 70%);border-radius:50%;display:flex;align-items:center;justify-content:center;font-family:'Orbitron',sans-serif;font-weight:900;font-size:24px;color:var(--neon-red);text-shadow:0 0 20px var(--neon-red)}
+.app-title{font-family:'Orbitron',sans-serif;font-size:38px;font-weight:900;color:var(--neon-red);text-shadow:0 0 30px var(--neon-red),0 0 60px rgba(239,68,68,0.5);margin-bottom:10px;letter-spacing:2px}
+.app-subtitle{font-size:14px;letter-spacing:6px;text-transform:uppercase;color:rgba(255,255,255,0.6);margin-bottom:50px}
+.btn-primary{background:linear-gradient(135deg,var(--neon-red),#b91c1c);border:none;padding:18px 60px;border-radius:16px;color:#fff;font-family:'Orbitron',sans-serif;font-size:18px;font-weight:700;letter-spacing:3px;cursor:pointer;box-shadow:var(--glow-red),0 10px 40px rgba(239,68,68,0.4);transition:all .3s ease;display:flex;align-items:center;gap:10px;position:relative;overflow:hidden}
+.btn-primary:hover{transform:translateY(-2px);box-shadow:0 0 30px rgba(239,68,68,0.8),0 15px 50px rgba(239,68,68,0.5)}
+.btn-primary:active{transform:translateY(0)}
+.btn-primary::before{content:'';position:absolute;top:-50%;left:-50%;width:200%;height:200%;background:linear-gradient(45deg,transparent,rgba(255,255,255,0.1),transparent);transform:rotate(45deg);animation:shimmer 3s infinite}
+@keyframes shimmer{0%{transform:translateX(-100%) rotate(45deg)}100%{transform:translateX(100%) rotate(45deg)}}
+.version-text{margin-top:40px;font-size:12px;color:rgba(255,255,255,0.4);letter-spacing:2px}
+.key-icon{font-size:50px;margin-bottom:20px;filter:drop-shadow(0 0 20px rgba(239,68,68,0.8))}
+.key-label{background:var(--card-bg);padding:12px 30px;border-radius:12px;border:1px solid rgba(239,68,68,0.3);margin-bottom:25px}
+.key-label span{display:block;font-size:12px;color:rgba(255,255,255,0.6);letter-spacing:3px;margin-bottom:5px}
+.key-label strong{font-family:'Orbitron',sans-serif;font-size:20px;color:var(--neon-red);letter-spacing:3px}
+.activate-title{font-family:'Orbitron',sans-serif;font-size:28px;color:var(--neon-red);text-shadow:0 0 20px var(--neon-red);margin-bottom:30px;letter-spacing:3px}
+.key-input-container{width:100%;max-width:400px;background:var(--card-bg);border:1px solid rgba(239,68,68,0.2);border-radius:20px;padding:25px;margin-bottom:20px}
+.key-input-label{font-size:14px;color:rgba(255,255,255,0.7);letter-spacing:3px;margin-bottom:15px;display:block}
+.key-input{width:100%;background:rgba(0,0,0,0.4);border:1px solid rgba(239,68,68,0.3);border-radius:12px;padding:16px;color:var(--neon-red);font-family:'Orbitron',sans-serif;font-size:18px;letter-spacing:4px;text-align:center;outline:none;transition:all .3s ease;text-transform:uppercase}
+.key-input:focus{border-color:var(--neon-red);box-shadow:0 0 20px rgba(239,68,68,0.3)}
+.key-input::placeholder{color:rgba(255,255,255,0.2);letter-spacing:6px}
+.btn-validate{width:100%;max-width:400px;margin-top:10px}
+.btn-back{margin-top:25px;color:rgba(255,255,255,0.5);background:none;border:none;font-family:'Rajdhani',sans-serif;font-size:16px;letter-spacing:3px;cursor:pointer;display:flex;align-items:center;gap:8px;transition:color .3s}
+.btn-back:hover{color:var(--neon-red)}
+.main-header{position:sticky;top:0;background:rgba(10,5,5,0.95);backdrop-filter:blur(20px);z-index:100;padding:15px 20px;border-bottom:1px solid rgba(239,68,68,0.1)}
+.main-header h1{font-family:'Orbitron',sans-serif;font-size:20px;color:var(--neon-red);text-align:center;letter-spacing:2px}
+.tabs-container{display:flex;justify-content:space-around;padding:10px 15px;background:rgba(10,5,5,0.9);position:sticky;top:56px;z-index:99;border-bottom:1px solid rgba(239,68,68,0.1)}
+.tab-btn{background:none;border:none;color:rgba(255,255,255,0.5);font-family:'Rajdhani',sans-serif;font-size:13px;font-weight:600;letter-spacing:2px;padding:8px 12px;cursor:pointer;display:flex;align-items:center;gap:6px;transition:all .3s;border-radius:20px;position:relative}
+.tab-btn.active{color:var(--neon-red);background:rgba(239,68,68,0.15)}
+.tab-btn.active::after{content:'';position:absolute;bottom:-10px;left:20%;width:60%;height:2px;background:var(--neon-red);box-shadow:0 0 10px var(--neon-red);border-radius:2px}
+.tab-content{display:none;padding:20px;animation:fadeIn .3s ease}
+.tab-content.active{display:block}
+.section-title{font-size:16px;letter-spacing:4px;color:rgba(255,255,255,0.7);margin-bottom:20px;display:flex;align-items:center;gap:10px}
+.brands-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin-bottom:25px}
+@media(min-width:480px){.brands-grid{grid-template-columns:repeat(3,1fr)}}
+@media(min-width:768px){.brands-grid{grid-template-columns:repeat(4,1fr);max-width:800px;margin-left:auto;margin-right:auto}}
+.brand-card{background:var(--card-bg);border:1px solid rgba(239,68,68,0.15);border-radius:14px;padding:18px 10px;text-align:center;cursor:pointer;transition:all .3s ease;position:relative;overflow:hidden}
+.brand-card:hover{border-color:var(--neon-red);transform:translateY(-3px);box-shadow:0 5px 20px rgba(239,68,68,0.2)}
+.brand-card.selected{border-color:var(--neon-red);background:rgba(239,68,68,0.15);box-shadow:0 0 20px rgba(239,68,68,0.3)}
+.brand-card.selected::before{content:'✓';position:absolute;top:5px;right:8px;color:var(--neon-red);font-size:12px}
+.brand-icon{font-size:28px;margin-bottom:8px;display:block}
+.brand-name{font-size:14px;font-weight:600;letter-spacing:1px;color:rgba(255,255,255,0.9)}
+.models-section{display:none;margin-bottom:25px}
+.models-section.active{display:block;animation:fadeIn .3s ease}
+.model-select{width:100%;max-width:400px;margin:0 auto 20px;display:block;background:var(--card-bg);border:1px solid rgba(239,68,68,0.3);border-radius:12px;padding:14px 18px;color:#fff;font-family:'Rajdhani',sans-serif;font-size:16px;outline:none;cursor:pointer}
+.model-select option{background:#1a0a0a;color:#fff}
+.sensi-display{background:var(--card-bg);border:1px solid rgba(239,68,68,0.2);border-radius:20px;padding:25px;margin-bottom:20px;display:none}
+.sensi-display.active{display:block;animation:fadeIn .5s ease}
+.sensi-title{font-family:'Orbitron',sans-serif;font-size:18px;color:var(--neon-red);text-align:center;margin-bottom:20px;letter-spacing:2px}
+.sensi-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:15px}
+.sensi-item{background:rgba(0,0,0,0.3);border-radius:12px;padding:15px;text-align:center;border:1px solid rgba(239,68,68,0.1)}
+.sensi-item.full-width{grid-column:1 / -1}
+.sensi-label{font-size:12px;color:rgba(255,255,255,0.6);letter-spacing:2px;margin-bottom:8px;display:block}
+.sensi-value{font-family:'Orbitron',sans-serif;font-size:24px;color:var(--neon-red);text-shadow:0 0 10px var(--neon-red);font-weight:700}
+.btn-generate{width:100%;max-width:400px;margin:0 auto;display:block}
+.btn-generate:disabled{opacity:.5;cursor:not-allowed}
+.sense-card{background:var(--card-bg);border:1px solid rgba(239,68,68,0.15);border-radius:16px;padding:20px;margin-bottom:15px;cursor:pointer;transition:all .3s}
+.sense-card:hover{border-color:var(--neon-red)}
+.sense-card h3{font-family:'Orbitron',sans-serif;font-size:16px;color:var(--neon-red);margin-bottom:8px}
+.sense-card p{font-size:14px;color:rgba(255,255,255,0.6);line-height:1.5}
+.premium-card{background:linear-gradient(135deg,rgba(239,68,68,0.1),rgba(185,28,28,0.1));border:1px solid rgba(239,68,68,0.3);border-radius:20px;padding:30px 20px;text-align:center;margin-bottom:20px}
+.premium-card h2{font-family:'Orbitron',sans-serif;font-size:24px;color:var(--neon-red);margin-bottom:15px}
+.premium-card .price{font-size:42px;font-weight:700;color:#fff;margin:15px 0}
+.premium-card .price span{font-size:16px;color:rgba(255,255,255,0.6)}
+.feature-list{list-style:none;text-align:left;margin:20px 0}
+.feature-list li{padding:8px 0;font-size:14px;color:rgba(255,255,255,0.8);display:flex;align-items:center;gap:10px}
+.feature-list li::before{content:'🔥';color:var(--neon-red)}
+.help-item{background:var(--card-bg);border-radius:14px;padding:18px;margin-bottom:12px;border:1px solid rgba(239,68,68,0.1)}
+.help-item h4{color:var(--neon-red);font-size:16px;margin-bottom:8px;font-family:'Orbitron',sans-serif}
+.help-item p{font-size:14px;color:rgba(255,255,255,0.7);line-height:1.5}
+.toast{position:fixed;bottom:30px;left:50%;transform:translateX(-50%) translateY(100px);background:var(--card-bg);border:1px solid var(--neon-red);color:#fff;padding:14px 28px;border-radius:12px;font-family:'Rajdhani',sans-serif;font-size:15px;letter-spacing:1px;z-index:1000;opacity:0;transition:all .4s ease;box-shadow:var(--glow-red);white-space:nowrap}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+::-webkit-scrollbar{width:6px}
+::-webkit-scrollbar-track{background:var(--dark-bg)}
+::-webkit-scrollbar-thumb{background:var(--neon-red);border-radius:3px}
+.loading{display:inline-block;width:20px;height:20px;border:2px solid rgba(255,255,255,0.3);border-radius:50%;border-top-color:#fff;animation:spin 1s ease-in-out infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.hidden{display:none!important}
+</style>
+</head>
+<body>
+<<canvas id="particles-canvas"></canvas>
+<div class="app-container">
+<div id="screen-home" class="screen active">
+<div class="logo-container"><div class="logo-ring"></div><div class="logo-ring"></div><div class="logo-inner">SP</div></div>
+<h1 class="app-title">SensiPro V2</h1>
+<p class="app-subtitle">GERADOR DE SENSIBILIDADE PRO</p>
+<button class="btn-primary" onclick="goToActivation()"><span>🔥</span> ENTRAR</button>
+<p class="version-text">v2.0 • SensiPro © 2026 • Sensi até 200</p>
+</div>
+<div id="screen-activation" class="screen">
+<div class="key-icon">🔑</div>
+<div class="key-label"><span>SENHA:</span><strong>sensiprov2a</strong></div>
+<h2 class="activate-title">ATIVAR ACESSO</h2>
+<div class="key-input-container">
+<label class="key-input-label">DIGITE SUA SENHA</label>
+<input type="text" class="key-input" id="keyInput" placeholder="sensiprov2a" maxlength="12">
+</div>
+<button class="btn-primary btn-validate" onclick="validateKey()"><span>🔥</span> VALIDAR SENHA</button>
+<button class="btn-back" onclick="goToHome()"><span>←</span> VOLTAR</button>
+</div>
+<div id="screen-main" class="screen" style="display:none;justify-content:flex-start;">
+<div class="main-header"><h1>🔥 SENSIPRO V2</h1></div>
+<div class="tabs-container">
+<button class="tab-btn active" onclick="switchTab('gerador')"><span>🔥</span> GERADOR</button>
+<button class="tab-btn" onclick="switchTab('sentido')"><span>📋</span> SENTIDO</button>
+<button class="tab-btn" onclick="switchTab('premium')"><span>👑</span> PREMIUM</button>
+<button class="tab-btn" onclick="switchTab('ajuda')"><span>❤️</span> AJUDA</button>
+</div>
+<div id="tab-gerador" class="tab-content active">
+<div class="section-title"><span>📱</span> SELECIONE UMA MARCA</div>
+<div class="brands-grid" id="brandsGrid"></div>
+<div class="models-section" id="modelsSection">
+<div class="section-title"><span>🎯</span> SELECIONE O MODELO</div>
+<select class="model-select" id="modelSelect" onchange="selectModel(this.value)"><option value="">Escolha o modelo...</option></select>
+</div>
+<div class="sensi-display" id="sensiDisplay">
+<div class="sensi-title">🎮 CONFIGURAÇÃO GERADA</div>
+<div class="sensi-grid">
+<div class="sensi-item"><span class="sensi-label">GERAL</span><span class="sensi-value" id="val-geral">--</span></div>
+<div class="sensi-item"><span class="sensi-label">RED DOT</span><span class="sensi-value" id="val-reddot">--</span></div>
+<div class="sensi-item"><span class="sensi-label">MIRA 2X</span><span class="sensi-value" id="val-2x">--</span></div>
+<div class="sensi-item"><span class="sensi-label">MIRA 4X</span><span class="sensi-value" id="val-4x">--</span></div>
+<div class="sensi-item"><span class="sensi-label">AWM</span><span class="sensi-value" id="val-awm">--</span></div>
+<div class="sensi-item"><span class="sensi-label">OLHO LIVRE</span><span class="sensi-value" id="val-olho">--</span></div>
+<div class="sensi-item full-width"><span class="sensi-label">SENSIBILIDADE DA CÂMERA (NOVA - ATÉ 200)</span><span class="sensi-value" id="val-camera">--</span></div>
+</div>
+</div>
+<button class="btn-primary btn-generate" id="btnGenerate" onclick="generateSensi()" disabled><span>🔥</span> GERAR SENSI ALTA</button>
+</div>
+<div id="tab-sentido" class="tab-content">
+<div class="section-title"><span>🧠</span> SENTIDO DAS CONFIGURAÇÕES</div>
+<div class="sense-card"><h3>🎯 Sensi Alta (90-200)</h3><p>Ideal para jogadores agressivos que gostam de fazer viradas rápidas. Recomendada para celulares com tela grande (6.5"+). Melhor para armas de curta e média distância.</p></div>
+<div class="sense-card"><h3>🛡️ Sensi Média (50-89)</h3><p>Equilíbrio perfeito entre precisão e velocidade. Funciona bem na maioria dos celulares. Indicada para jogadores que usam todas as distâncias.</p></div>
+<div class="sense-card"><h3>🔍 Sensi Baixa (10-49)</h3><p>Máxima precisão para headshots. Perfeita para snipers e jogadores de longa distância. Recomendada para telas pequenas e controle fino.</p></div>
+<div class="sense-card"><h3>📱 Dica por Marca</h3><p><strong>Samsung:</strong> Telas AMOLED respondem bem a sensi média-alta.<br><strong>Motorola:</strong> Telas IPS precisam de ajuste fino, recomendamos média.<br><strong>iPhone:</strong> Touch preciso, suporta sensi alta perfeitamente.<br><strong>Xiaomi:</strong> Ótimo custo-benefício, sensi alta funciona muito bem.</p></div>
+</div>
+<div id="tab-premium" class="tab-content">
+<div class="section-title"><span>👑</span> PLANOS PREMIUM</div>
+<div class="premium-card"><h2>🔥 PRO MENSAL</h2><div class="price">R$ 9,99 <span>/mês</span></div><ul class="feature-list"><li>Sensibilidade até 200 (nova atualização)</li><li>Todas as marcas e modelos</li><li>Configurações atualizadas mensalmente</li><li>Suporte prioritário</li><li>Sem anúncios</li></ul><button class="btn-primary" style="width:100%;margin-top:15px;"><span>🔥</span> ASSINAR AGORA</button></div>
+<div class="premium-card"><h2>👑 PRO VITALÍCIO</h2><div class="price">R$ 49,99 <span>único</span></div><ul class="feature-list"><li>Acesso eterno a todas as funções</li><li>Atualizações infinitas</li><li>Configurações exclusivas PRO</li><li>Comunidade VIP</li><li>Backup na nuvem das configs</li></ul><button class="btn-primary" style="width:100%;margin-top:15px;"><span>👑</span> COMPRAR VITALÍCIO</button></div>
+</div>
+<div id="tab-ajuda" class="tab-content">
+<div class="section-title"><span>❤️</span> CENTRAL DE AJUDA</div>
+<div class="help-item"><h4>❓ Como usar a sensi gerada?</h4><p>Abra o Free Fire, vá em Configurações > Controle > Sensibilidade. Ajuste cada valor conforme mostrado no app. A nova sensi da câmera vai até 200 na última atualização.</p></div>
+<div class="help-item"><h4>📱 Meu celular não está na lista</h4><p>Selecione a marca mais próxima do seu aparelho. Por exemplo, se tem um J2 Prime, use "Samsung" e escolha um modelo de entrada similar.</p></div>
+<div class="help-item"><h4>🔄 A sensi ficou ruim, o que fazer?</h4><p>Cada pessoa tem um estilo diferente. Tente gerar novamente ou ajuste ±5 pontos nos valores. Treine no modo treinamento antes de ranqueada.</p></div>
+<div class="help-item"><h4>🔥 O que muda na sensi 200?</h4><p>A Garena aumentou o limite máximo de sensibilidade da câmera para 200. Isso permite viradas mais rápidas, ideal para celulares com tela grande e taxa de atualização alta (90Hz/120Hz).</p></div>
+<div class="help-item"><h4>📞 Contato</h4><p>Email: suporte@sensipro.com<br>Instagram: @SensiProV2<br>Grupo WhatsApp: link na bio do Instagram</p></div>
+</div>
+</div>
+</div>
+<div class="toast" id="toast"></div>
+<script>
+const brandsData={'Samsung':{icon:'📱',models:['Galaxy S25 Ultra','Galaxy S25+','Galaxy S25','Galaxy S24 Ultra','Galaxy S24+','Galaxy S24','Galaxy S23 Ultra','Galaxy S23+','Galaxy S23','Galaxy S22 Ultra','Galaxy S22+','Galaxy S22','Galaxy S21 Ultra','Galaxy S21+','Galaxy S21','Galaxy S20 Ultra','Galaxy S20+','Galaxy S20','Galaxy S10+','Galaxy S10','Galaxy S9+','Galaxy S9','Galaxy A77','Galaxy A76','Galaxy A75','Galaxy A73','Galaxy A72','Galaxy A57','Galaxy A56','Galaxy A55','Galaxy A54','Galaxy A53','Galaxy A52','Galaxy A51','Galaxy A50','Galaxy A37','Galaxy A36','Galaxy A35','Galaxy A34','Galaxy A33','Galaxy A32','Galaxy A31','Galaxy A30','Galaxy A27','Galaxy A26','Galaxy A25','Galaxy A24','Galaxy A23','Galaxy A22','Galaxy A17','Galaxy A16','Galaxy A15','Galaxy A14','Galaxy A13','Galaxy A12','Galaxy A11','Galaxy A10','Galaxy A07','Galaxy A06','Galaxy A05','Galaxy A04','Galaxy A03','Galaxy A02','Galaxy A01','Galaxy M65','Galaxy M64','Galaxy M63','Galaxy M62','Galaxy M61','Galaxy M60','Galaxy M55','Galaxy M54','Galaxy M53','Galaxy M34','Galaxy M33','Galaxy M23','Galaxy M22','Galaxy M14','Galaxy M13','Galaxy M12','Galaxy F64','Galaxy F63','Galaxy F62','Galaxy F55','Galaxy F54','Galaxy F34','Galaxy F23','Galaxy F14','Galaxy F13','Galaxy Note 20 Ultra','Galaxy Note 20','Galaxy Note 10+','Galaxy Note 10','Galaxy Z Fold 6','Galaxy Z Fold 5','Galaxy Z Fold 4','Galaxy Z Flip 6','Galaxy Z Flip 5','Galaxy Z Flip 4','Galaxy J8','Galaxy J7 Prime','Galaxy J7 Neo','Galaxy J6','Galaxy J5 Prime','Galaxy J4','Galaxy J2 Core','Galaxy J2 Prime']},'Motorola':{icon:'🔷',models:['Edge 50 Pro','Edge 50','Edge 50 Ultra','Edge 50 Fusion','Edge 40 Pro','Edge 40','Edge 30 Ultra','Edge 30 Pro','Edge 30','Edge 20 Pro','Edge 20','Edge+','Moto G95','Moto G94','Moto G93','Moto G92','Moto G91','Moto G90','Moto G85','Moto G84','Moto G83','Moto G82','Moto G81','Moto G80','Moto G75','Moto G74','Moto G73','Moto G72','Moto G71','Moto G70','Moto G65','Moto G64','Moto G63','Moto G62','Moto G61','Moto G60','Moto G55','Moto G54','Moto G53','Moto G52','Moto G51','Moto G50','Moto G45','Moto G44','Moto G43','Moto G42','Moto G41','Moto G40','Moto G35','Moto G34','Moto G33','Moto G32','Moto G31','Moto G30','Moto G23','Moto G22','Moto G21','Moto G20','Moto G14','Moto G13','Moto G12','Moto G10','Moto G9 Plus','Moto G9 Play','Moto G8 Power','Moto G8 Plus','Moto G8','Moto G7 Power','Moto G7 Plus','Moto G7 Play','Moto G7','Moto G6 Plus','Moto G6','Moto G5S Plus','Moto G5S','Moto G5 Plus','Moto G5','Moto G4 Plus','Moto G4','Moto G3','Moto G2','Moto G','Moto E50','Moto E40','Moto E32','Moto E30','Moto E20','Moto E13','Moto E7','Moto E6','Moto E5','Moto E4','Moto One Fusion+','Moto One Fusion','Moto One Hyper','Moto One Vision','Moto One Action','Moto One Zoom','Razr 50 Ultra','Razr 50','Razr 40 Ultra','Razr 40','Razr 2022','Razr 5G','Razr 2019','Moto X4','Moto X Style','Moto X Play','Moto X Force']},'Xiaomi':{icon:'🟠',models:['15 Ultra','15 Pro','15','14 Ultra','14 Pro','14','13 Ultra','13 Pro','13','13 Lite','12S Ultra','12 Pro','12','12 Lite','12X','11 Ultra','11 Pro','11','11 Lite 5G NE','11 Lite','Mi 10T Pro','Mi 10T','Mi 10 Pro','Mi 10','Mi 9T Pro','Mi 9T','Mi 9','Mi 8 Pro','Mi 8','Mi 6','Redmi Note 14 Pro+','Redmi Note 14 Pro','Redmi Note 14','Redmi Note 13 Pro+','Redmi Note 13 Pro','Redmi Note 13','Redmi Note 12 Pro+','Redmi Note 12 Pro','Redmi Note 12','Redmi Note 11 Pro+','Redmi Note 11 Pro','Redmi Note 11S','Redmi Note 11','Redmi Note 10 Pro','Redmi Note 10','Redmi Note 9 Pro','Redmi Note 9S','Redmi Note 9','Redmi Note 8 Pro','Redmi Note 8','Redmi Note 7','Redmi 14C','Redmi 14','Redmi 13C','Redmi 13','Redmi 12C','Redmi 12','Redmi 11 Prime','Redmi 10C','Redmi 10','Redmi 9C','Redmi 9','Redmi 8','Redmi 7','Redmi 6','Redmi 5','Redmi 4','POCO F7 Pro','POCO F7','POCO F6 Pro','POCO F6','POCO F5 Pro','POCO F5','POCO F4 GT','POCO F4','POCO F3','POCO F2 Pro','POCO X7 Pro','POCO X7','POCO X6 Pro','POCO X6','POCO X5 Pro','POCO X5','POCO X4 Pro','POCO X4 GT','POCO X3 Pro','POCO X3 NFC','POCO M7 Pro','POCO M7','POCO M6 Pro','POCO M6','POCO M5','POCO M4 Pro','POCO M4','POCO M3 Pro','POCO M3','Black Shark 6 Pro','Black Shark 6','Black Shark 5 Pro','Black Shark 5','Black Shark 4 Pro','Black Shark 4','Black Shark 3']},'iPhone':{icon:'🍎',models:['iPhone 17 Pro Max','iPhone 17 Pro','iPhone 17 Plus','iPhone 17','iPhone 16 Pro Max','iPhone 16 Pro','iPhone 16 Plus','iPhone 16','iPhone 15 Pro Max','iPhone 15 Pro','iPhone 15 Plus','iPhone 15','iPhone 14 Pro Max','iPhone 14 Pro','iPhone 14 Plus','iPhone 14','iPhone 13 Pro Max','iPhone 13 Pro','iPhone 13','iPhone 13 Mini','iPhone 12 Pro Max','iPhone 12 Pro','iPhone 12','iPhone 12 Mini','iPhone 11 Pro Max','iPhone 11 Pro','iPhone 11','iPhone XS Max','iPhone XS','iPhone XR','iPhone X','iPhone 8 Plus','iPhone 8','iPhone 7 Plus','iPhone 7','iPhone 6S Plus','iPhone 6S','iPhone SE (3ª)','iPhone SE (2ª)']},'Realme':{icon:'🟡',models:['GT 7 Pro','GT 7','GT 6 Pro','GT 6','GT 5 Pro','GT 5','GT Neo 6','GT Neo 5','GT Neo 3','GT Neo 2','GT Master','GT','14 Pro+','14 Pro','14','13 Pro+','13 Pro','13','12 Pro+','12 Pro','12','11 Pro+','11 Pro','11','10 Pro+','10 Pro','10','9 Pro+','9 Pro','9','8 Pro','8','7 Pro','7','6 Pro','6','5 Pro','5','3 Pro','3','2 Pro','2','1','C75','C67','C65','C63','C61','C55','C53','C51','C45','C35','C33','C31','C30','C25','C21','C20','C15','C12','C11','C3','C2','C1']},'LG':{icon:'🔴',models:['Velvet 2','Velvet','V70 ThinQ','V60 ThinQ','V50 ThinQ','V40 ThinQ','V30','V20','V10','G9 ThinQ','G8 ThinQ','G8X ThinQ','G7 ThinQ','G6','G5','G4','G3','G2','Wing 2','Wing','Stylo 7','Stylo 6','Stylo 5','Stylo 4','Stylo 3','K72','K71','K70','K62','K61','K52','K51','K50','K42','K41','K40','K22','K12+','K12','K11+','K11','K10','K8','K4','Q92','Q91','Q61','Q60','Q52','Q51','Q31','Q30','X Power','X Cam','X Screen','X Style']},'Asus':{icon:'🔵',models:['ROG Phone 9 Pro','ROG Phone 9','ROG Phone 8 Pro','ROG Phone 8','ROG Phone 7 Ultimate','ROG Phone 7','ROG Phone 6 Pro','ROG Phone 6','ROG Phone 5 Ultimate','ROG Phone 5','ROG Phone 3','ROG Phone 2','ROG Phone','Zenfone 12','Zenfone 11','Zenfone 10','Zenfone 9','Zenfone 8 Flip','Zenfone 8','Zenfone 7 Pro','Zenfone 7','Zenfone 6','Zenfone 5Z','Zenfone 5','Zenfone 4 Pro','Zenfone 4','Zenfone 3','Zenfone 2','Zenfone','Zenfone Max Pro M2','Zenfone Max Pro M1','Zenfone Max M2','Zenfone Max M1','Zenfone Max Plus','Zenfone Max']},'OnePlus':{icon:'⬛',models:['13','13R','12','12R','11','11R','10 Pro','10T','10R','9 Pro','9','9R','9RT','8T','8 Pro','8','7T Pro','7T','7 Pro','7','6T','6','5T','5','3T','3','Nord 5','Nord 4','Nord 3','Nord 2T','Nord 2','Nord CE 3','Nord CE 2','Nord CE','Nord N30','Nord N20','Nord N10','Nord','Open 2','Open']},'Huawei':{icon:'🔴',models:['Mate 70 Pro','Mate 70','Mate 60 Pro','Mate 60','Mate 50 Pro','Mate 50','Mate 40 Pro','Mate 40','Mate 30 Pro','Mate 30','Mate 20 Pro','Mate 20','Mate 10 Pro','Mate 10','P70 Pro','P70','P60 Pro','P60','P50 Pro','P50','P40 Pro+','P40 Pro','P40','P30 Pro','P30','P20 Pro','P20','P10 Plus','P10','P9','P8','Nova 13','Nova 12','Nova 11','Nova 10','Nova 9','Nova 8','Nova 7','Nova 6','Nova 5T','Nova 5','Nova 4','Nova 3','Nova 2','Nova','Y9s','Y9 Prime','Y9','Y8p','Y7p','Y7','Y6p','Y6','Y5p','Y5','Y3']},'Infinix':{icon:'🟢',models:['GT 30 Pro','GT 30','GT 20 Pro','GT 10 Pro','GT Book','Note 50 Pro','Note 50','Note 45','Note 40 Pro','Note 40','Note 30 Pro','Note 30','Note 12 Pro','Note 12','Note 11 Pro','Note 11','Note 10 Pro','Note 10','Note 8','Note 7','Note 6','Note 5','Zero 40','Zero 35','Zero 30','Zero 20','Zero Ultra','Zero 5G','Zero 8','Zero 6','Hot 50 Pro','Hot 50','Hot 45','Hot 40 Pro','Hot 40','Hot 30','Hot 20','Hot 12','Hot 11','Hot 10','Hot 9','Hot 8','Hot 7','Hot 6','Hot 5','Hot 4','Smart 10','Smart 9','Smart 8','Smart 7','Smart 6','Smart 5','Smart 4','Smart 3','Smart 2','S5 Pro','S5','S4','S3']},'Tecno':{icon:'🌟',models:['Phantom V3 Fold','Phantom V2 Fold','Phantom V Fold','Phantom X2 Pro','Phantom X2','Phantom X','Phantom 9','Camon 40 Premier','Camon 40 Pro','Camon 40','Camon 35','Camon 30 Premier','Camon 30 Pro','Camon 30','Camon 20 Premier','Camon 20 Pro','Camon 20','Camon 19 Pro','Camon 19','Camon 18','Camon 17 Pro','Camon 17','Camon 16','Camon 15','Camon 12','Camon 11','Spark 25 Pro','Spark 25','Spark 22','Spark 20 Pro','Spark 20','Spark 10 Pro','Spark 10','Spark 9 Pro','Spark 9','Spark 8 Pro','Spark 8','Spark 7 Pro','Spark 7','Spark 6','Spark 5','Spark 4','Spark 3','Spark 2','Spark','Pova 7 Pro','Pova 7','Pova 6 Pro','Pova 6','Pova 5 Pro','Pova 5','Pova 4','Pova 3','Pova 2','Pova','Pop 10','Pop 9','Pop 8','Pop 7','Pop 6','Pop 5','Pop 4','Pop 3','Pop 2','Pop']},'Nokia':{icon:'🔵',models:['XR31','XR30','XR21','XR20','G80','G70','G60','G50','G42','G40','G30','G21','G20','G11','G10','X40','X30','X20','X10','C42','C32','C31','C30','C22','C21','C20','C12','C10','C2','C1','9.3 PureView','8.3 5G','7.2','6.2','5.4','5.3','4.2','3.4']},'Sony':{icon:'🎮',models:['Xperia 1 VII','Xperia 1 VI','Xperia 1 V','Xperia 1 IV','Xperia 1 III','Xperia 1 II','Xperia 1','Xperia 5 VI','Xperia 5 V','Xperia 5 IV','Xperia 5 III','Xperia 5 II','Xperia 5','Xperia 10 VII','Xperia 10 VI','Xperia 10 V','Xperia 10 IV','Xperia 10 III','Xperia 10 II','Xperia 10','Xperia Pro-I','Xperia Pro','Xperia L5','Xperia L4','Xperia L3','Xperia L2','Xperia L1','Xperia XZ3','Xperia XZ2 Premium','Xperia XZ2','Xperia XZ1','Xperia XZ','Xperia XA2','Xperia XA1','Xperia XA','Xperia Z5 Premium','Xperia Z5','Xperia Z3+','Xperia Z3','Xperia Z2','Xperia Z1','Xperia Z']},'Google':{icon:'🔍',models:['Pixel 9 Pro XL','Pixel 9 Pro','Pixel 9','Pixel 9a','Pixel 8 Pro','Pixel 8','Pixel 8a','Pixel 7 Pro','Pixel 7','Pixel 7a','Pixel 6 Pro','Pixel 6','Pixel 6a','Pixel 5','Pixel 5a','Pixel 4 XL','Pixel 4','Pixel 4a','Pixel 3 XL','Pixel 3','Pixel 3a','Pixel 2 XL','Pixel 2','Pixel XL','Pixel','Nexus 6P','Nexus 5X','Nexus 6','Nexus 5']},'Vivo':{icon:'💙',models:['X200 Pro','X200','X100 Pro','X100','X90 Pro+','X90 Pro','X90','X80 Pro','X80','X70 Pro+','X70 Pro','X70','X60 Pro+','X60 Pro','X60','X50 Pro','X50','V40 Pro','V40','V30 Pro','V30','V29 Pro','V29','V27 Pro','V27','V25 Pro','V25','V23 Pro','V23','V21','V20','V19','V17','V15','V11','V9','V7+','V7','V5','V3','Y200','Y100','Y78','Y77','Y76','Y73','Y72','Y55','Y53','Y51','Y35','Y33','Y31','Y30','Y22','Y20','Y19','Y17','Y15','Y12','Y11','Y91','Y81','Y71','Y51','Y50']},'Oppo':{icon:'🟢',models:['Find X8 Ultra','Find X8 Pro','Find X8','Find X7 Ultra','Find X7','Find X6 Pro','Find X6','Find X5 Pro','Find X5','Find X3 Pro','Find X3','Find X2 Pro','Find X2','Find X','Reno 12 Pro','Reno 12','Reno 11 Pro','Reno 11','Reno 10 Pro+','Reno 10 Pro','Reno 10','Reno 8 Pro','Reno 8','Reno 7 Pro','Reno 7','Reno 6 Pro','Reno 6','Reno 5 Pro','Reno 5','Reno 4 Pro','Reno 4','Reno 3 Pro','Reno 3','Reno 2','Reno','Reno Z','F27 Pro','F27','F25 Pro','F23','F21 Pro','F19 Pro','F19','F17 Pro','F17','F15','F11 Pro','F11','F9','F7','F5','F3','F1','A98','A96','A78','A77','A76','A74','A73','A57','A55','A54','A53','A52','A31','A16','A15','A12','A9','A7','A5','A3','A1']},'Honor':{icon:'⚫',models:['Magic 7 Pro','Magic 7','Magic 6 Pro','Magic 6','Magic 5 Pro','Magic 5','Magic 4 Pro','Magic 4','Magic 3 Pro','Magic 3','300 Pro','300','200 Pro','200','100 Pro','100','90 Pro','90','80 Pro','80','70 Pro','70','60 Pro','60','50 Pro','50','30 Pro','30','20 Pro','20','10','9X','8X','8C','8A','X9b','X9a','X9','X8','X7','X6','X5','Play 9T','Play 8T','Play 7T','Play 6T','Play 5T','Play 4T','Play 3','Play','View 40','View 30','View 20','View 10','V30','V20','V10']},'ZTE':{icon:'🔵',models:['Nubia Red Magic 10 Pro','Nubia Red Magic 9 Pro','Nubia Red Magic 8S Pro','Nubia Red Magic 8 Pro','Nubia Red Magic 7S','Nubia Red Magic 7','Nubia Red Magic 6','Nubia Red Magic 5G','Axon 60 Ultra','Axon 50 Ultra','Axon 40 Ultra','Axon 30 Ultra','Axon 30','Axon 20','Axon 10 Pro','Axon 10','Axon 9 Pro','Axon 7','Blade V60','Blade V50','Blade V40','Blade V30','Blade V20','Blade A75','Blade A73','Blade A72','Blade A71','Blade A53','Blade A52','Blade A51','Blade A31','Blade A7','Blade A5','Blade A3','Libero 5G IV','Libero 5G III','Libero II']},'Lenovo':{icon:'🔴',models:['Legion Y100','Legion Y90','Legion Y70','Legion 3 Pro','Legion 2 Pro','Legion Duel','Legion Pro','Z7 Pro','Z7','Z6 Pro','Z6','Z5 Pro GT','Z5 Pro','Z5','ZUK Z2 Pro','ZUK Z2','ZUK Z1','K20','K18','K16','K14','K13','K12','K11','K10','K9','K8 Note','K8','K6 Note','K6 Power','K6','K5 Note','K5','K4 Note','K3 Note','K3','A10','A8','A7','A6','A5','A2020','A2010','A1000','A6000','A7000','A5000']},'Alcatel':{icon:'🔷',models:['5X 2024','5X','5H','5','4X','3X 2024','3X','3V','3L','3H','3','2X','1X 2024','1X','1V','1S 2024','1S','1','1C','Idol 5','Idol 4S','Idol 4','Idol 3','Idol 2','Pixi 4 Plus','Pixi 4','Pixi 3']}};
+let selectedBrand=null;let selectedModel=null;
+function goToActivation(){document.getElementById('screen-home').classList.remove('active');document.getElementById('screen-activation').classList.add('active')}
+function goToHome(){document.getElementById('screen-activation').classList.remove('active');document.getElementById('screen-home').classList.add('active')}
+function validateKey(){const key=document.getElementById('keyInput').value.trim().toLowerCase();if(key==='sensiprov2a'){showToast('Senha validada! Bem-vindo ao SensiPro V2!');setTimeout(()=>{document.getElementById('screen-activation').classList.remove('active');document.getElementById('screen-main').style.display='flex';document.getElementById('screen-main').classList.add('active');initBrands()},800)}else{showToast('Senha incorreta! Use: sensiprov2a')}}
+function initBrands(){const grid=document.getElementById('brandsGrid');grid.innerHTML='';Object.entries(brandsData).forEach(([brand,data])=>{const card=document.createElement('div');card.className='brand-card';card.innerHTML='<span class="brand-icon">'+data.icon+'</span><span class="brand-name">'+brand+'</span>';card.onclick=()=>selectBrand(brand,card);grid.appendChild(card)})}
+function selectBrand(brand,cardElement){document.querySelectorAll('.brand-card').forEach(c=>c.classList.remove('selected'));cardElement.classList.add('selected');selectedBrand=brand;selectedModel=null;const modelsSection=document.getElementById('modelsSection');const modelSelect=document.getElementById('modelSelect');const sensiDisplay=document.getElementById('sensiDisplay');const btnGenerate=document.getElementById('btnGenerate');modelSelect.innerHTML='<option value="">Escolha o modelo...</option>';brandsData[brand].models.forEach(model=>{const option=document.createElement('option');option.value=model;option.textContent=model;modelSelect.appendChild(option)});modelsSection.classList.add('active');sensiDisplay.classList.remove('active');btnGenerate.disabled=true;showToast(brand+' selecionado!')}
+function selectModel(model){if(!model)return;selectedModel=model;document.getElementById('btnGenerate').disabled=false;document.getElementById('sensiDisplay').classList.remove('active')}
+function generateSensi(){if(!selectedBrand||!selectedModel)return;const btn=document.getElementById('btnGenerate');btn.innerHTML='<span class="loading"></span> GERANDO...';btn.disabled=true;setTimeout(()=>{const sensi=calculateSensi(selectedBrand,selectedModel);document.getElementById('val-geral').textContent=sensi.geral;document.getElementById('val-reddot').textContent=sensi.reddot;document.getElementById('val-2x').textContent=sensi.mira2x;document.getElementById('val-4x').textContent=sensi.mira4x;document.getElementById('val-awm').textContent=sensi.awm;document.getElementById('val-olho').textContent=sensi.olho;document.getElementById('val-camera').textContent=sensi.camera;document.getElementById('sensiDisplay').classList.add('active');btn.innerHTML='<span>🔥</span> GERAR SENSI ALTA';btn.disabled=false;showToast('Sensi gerada para '+selectedModel+'!')},1500)}
+function calculateSensi(brand,model){const brandMultipliers={'Samsung':1.0,'iPhone':1.15,'OnePlus':1.1,'Asus':1.12,'Xiaomi':1.05,'Realme':1.02,'Motorola':0.95,'Sony':1.08,'Google':1.1,'Huawei':0.98,'Vivo':1.0,'Oppo':1.0,'Honor':0.97,'ZTE':0.93,'Lenovo':0.95,'Infinix':0.9,'Tecno':0.88,'Nokia':0.85,'LG':0.92,'Alcatel':0.82};const mult=brandMultipliers[brand]||1.0;let tier=1;const ml=model.toLowerCase();if(ml.includes('ultra')||ml.includes('pro max')||ml.includes('ultimate')||ml.includes('fold')||ml.includes('rog')||ml.includes('red magic')||ml.includes('s25')||ml.includes('s24')||ml.includes('iphone 17')||ml.includes('iphone 16')||ml.includes('iphone 15')||ml.includes('gt 30')||ml.includes('gt 20')||ml.includes('phantom')||ml.includes('magic 7')||ml.includes('magic 6')||ml.includes('x200')||ml.includes('x100')||ml.includes('find x8')||ml.includes('find x7')||ml.includes('mate 70')||ml.includes('mate 60')||ml.includes('pixel 9')){tier=3}else if(ml.includes('pro')||ml.includes('plus')||ml.includes('max')||ml.includes('s23')||ml.includes('s22')||ml.includes('s21')||ml.includes('iphone 14')||ml.includes('iphone 13')||ml.includes('iphone 12')||ml.includes('note 14')||ml.includes('note 13')||ml.includes('note 12')||ml.includes('gt')||ml.includes('reno 12')||ml.includes('reno 11')||ml.includes('reno 10')||ml.includes('camon 40')||ml.includes('camon 30')||ml.includes('x90')||ml.includes('x80')||ml.includes('p70')||ml.includes('p60')||ml.includes('edge 50')||ml.includes('edge 40')||ml.includes('edge 30')||ml.includes('legion')||ml.includes('magic 5')||ml.includes('nova 13')||ml.includes('nova 12')||ml.includes('y200')||ml.includes('y100')){tier=2}else if(ml.includes('j2')||ml.includes('j4')||ml.includes('j5')||ml.includes('a01')||ml.includes('a02')||ml.includes('a03')||ml.includes('a04')||ml.includes('a05')||ml.includes('a06')||ml.includes('a07')||ml.includes('c1')||ml.includes('c2')||ml.includes('pop')||ml.includes('e4')||ml.includes('e5')||ml.includes('e6')||ml.includes('pixi')||ml.includes('1c')||ml.includes('1s')||ml.includes('y3')||ml.includes('y5')||ml.includes('smart 2')||ml.includes('hot 4')||ml.includes('spark')||ml.includes('k4')||ml.includes('k3')||ml.includes('a3')||ml.includes('a1')){tier=0}const baseGeral=Math.floor((75+tier*15)*mult);const baseReddot=Math.floor((85+tier*12)*mult);const base2x=Math.floor((70+tier*10)*mult);const base4x=Math.floor((55+tier*8)*mult);const baseAwm=Math.floor((40+tier*6)*mult);const baseOlho=Math.floor((90+tier*10)*mult);const baseCamera=Math.floor((140+tier*20)*mult);function addVariance(val){return Math.max(10,Math.min(200,val+Math.floor(Math.random()*11)-5))}return{geral:addVariance(baseGeral),reddot:addVariance(baseReddot),mira2x:addVariance(base2x),mira4x:addVariance(base4x),awm:addVariance(baseAwm),olho:addVariance(baseOlho),camera:Math.min(200,addVariance(baseCamera))}}
+function switchTab(tabName){document.querySelectorAll('.tab-btn').forEach(b=>b.classList.remove('active'));document.querySelectorAll('.tab-content').forEach(c=>c.classList.remove('active'));event.target.classList.add('active');document.getElementById('tab-'+tabName).classList.add('active')}
+function showToast(msg){const toast=document.getElementById('toast');toast.textContent=msg;toast.classList.add('show');setTimeout(()=>toast.classList.remove('show'),2500)}
+const canvas=document.getElementById('particles-canvas');const ctx=canvas.getContext('2d');let particles=[];function resizeCanvas(){canvas.width=window.innerWidth;canvas.height=window.innerHeight}resizeCanvas();window.addEventListener('resize',resizeCanvas);class Particle{constructor(){this.reset()}reset(){this.x=Math.random()*canvas.width;this.y=Math.random()*canvas.height;this.size=Math.random()*3+1;this.speedX=(Math.random()-0.5)*0.5;this.speedY=(Math.random()-0.5)*0.5;this.opacity=Math.random()*0.5+0.2;this.hue=0+Math.random()*30}update(){this.x+=this.speedX;this.y+=this.speedY;if(this.x<<0||this.x>canvas.width||this.y<<0||this.y>canvas.height)this.reset()}draw(){ctx.beginPath();ctx.arc(this.x,this.y,this.size,0,Math.PI*2);ctx.fillStyle='hsla('+this.hue+',90%,55%,'+this.opacity+')';ctx.fill()}}for(let i=0;i<<60;i++)particles.push(new Particle());function animateParticles(){ctx.clearRect(0,0,canvas.width,canvas.height);particles.forEach(p=>{p.update();p.draw()});requestAnimationFrame(animateParticles)}animateParticles();
+</script>
+</body>
+</html>
